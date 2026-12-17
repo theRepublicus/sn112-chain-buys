@@ -6,6 +6,8 @@ from urllib.request import Request, urlopen
 
 path = Path("public/history.json")
 history = json.loads(path.read_text())
+price_path = Path("public/prices.json")
+prices = json.loads(price_path.read_text())
 prefix = "0x658faa385070e074c85bf6b568cf0555"
 excess = prefix + "857b0a5b920bc5e41cb0695a4b7d38e77000"
 timestamp = "0xf0c365c3cf59d671eb72da0e7a4113c49f1f0515f462cdcf84e0f1d6045dfcbb"
@@ -32,6 +34,16 @@ def decode(value):
         raise ValueError("Expected u64 storage value")
     return int.from_bytes(bytes.fromhex(value[2:]), "little")
 
+def read_price(h):
+    value = decode(rpc("state_call", "SwapRuntimeApi_current_alpha_price", "0x7000", h))
+    if value <= 0:
+        raise ValueError("Invalid spot price")
+    return value
+
+for b, _, _ in history:
+    if str(b) not in prices:
+        prices[str(b)] = read_price(rpc("chain_getBlockHash", b))
+
 head = rpc("chain_getFinalizedHead")
 end = int(rpc("chain_getHeader", head)["number"], 16)
 if end <= history[-1][0]:
@@ -46,6 +58,7 @@ while history[-1][0] < end:
     t, x = decode(values[timestamp]), decode(values[excess])
     if not history[-1][1] < t <= time.time()*1000+60000 or x > 10**9:
         raise ValueError("Invalid reading")
+    prices[str(block)] = read_price(h)
     history.append([block,t,x])
     print(block, t, x)
     if block != end:
@@ -53,3 +66,4 @@ while history[-1][0] < end:
 if time.time()*1000 - history[-1][1] > 1800000:
     raise RuntimeError("Stale archive head")
 path.write_text("[\n" + ",\n".join(map(json.dumps, history)) + "\n]\n")
+price_path.write_text(json.dumps(prices, indent=2) + "\n")

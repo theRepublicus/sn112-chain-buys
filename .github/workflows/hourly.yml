@@ -22,7 +22,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add public/history.json
+          git add public/history.json public/prices.json
           git commit -m "Update finalized SN112 chain buys"
           git push
       - uses: actions/upload-pages-artifact@v4
