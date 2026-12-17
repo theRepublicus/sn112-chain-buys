@@ -1,0 +1,109 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SN112 · THOR Chain Buys</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0e14;color:#f1f4fa;font:14px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums;--muted:#9ba7bc;--green:#59e7bc;--line:#282f3d}main{width:min(1160px,93%);margin:auto;padding-bottom:50px}header,.row,nav,button,.brand{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between;flex-wrap:wrap}header{padding:22px 0;border-bottom:1px solid var(--line)}.brand{font-size:17px;font-weight:700;letter-spacing:1px}.badge{background:#223138;color:var(--green);font:600 12px monospace;padding:4px 8px;border-radius:5px}small,p,summary,footer{color:var(--muted);font-size:13px}h1,h2,p{margin:0}h1{font-size:clamp(32px,5vw,45px);letter-spacing:-1.6px}h2{font-size:18px;letter-spacing:-.4px}.hero{margin:28px 0 22px}button,select{background:#181e29;color:#e7ebf4;border:1px solid #353e50;border-radius:8px;padding:10px 14px;cursor:pointer;font:inherit;font-weight:500}button:hover,select:hover{background:#283242}section,.stats{background:#121721;border:1px solid var(--line);border-radius:15px;margin-bottom:18px}.stats{display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden}.stats article{padding:20px 23px;border-right:1px solid var(--line)}article:last-child{border:0}b{display:block;font-size:clamp(23px,3vw,33px);letter-spacing:-1px;margin:3px 0}em{font-style:normal;color:var(--muted);font-size:14px;letter-spacing:0;font-weight:500}.up,a{color:var(--green)}.down{color:#ff947f}section{padding:22px 24px}nav{background:#0b1018;border-radius:9px;gap:2px;padding:4px}nav button{background:none;color:var(--muted);border:0;font-size:13px;padding:7px 13px}nav .on{background:#293446;color:white}#plot{position:relative;height:330px;margin:14px 0 4px;touch-action:pan-y}svg{display:block}#tip{position:absolute;pointer-events:none;background:#202937;box-shadow:0 5px 20px #0005;border:1px solid #465366;padding:10px 13px;border-radius:9px;font-size:13px}#tip strong{display:block;color:var(--green);font-size:17px}#insight{padding-top:15px;border-top:1px solid var(--line);color:#bac6d9}.table{overflow:auto;max-height:340px;margin-top:12px}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}td,th{padding:11px 8px;border-bottom:1px solid var(--line)}th{font-weight:500;color:var(--muted);font-size:12px;position:sticky;top:0;background:#121721}td:first-child,th:first-child{text-align:left}.bar{width:22%}i{display:block;background:#52cfb1;height:6px;border-radius:4px}details{margin:18px 0}summary{cursor:pointer;color:#d3ddeb}details p{margin-top:10px;max-width:900px}footer{padding:0 5px}a{text-underline-offset:3px}
+@media(max-width:740px){.stats{grid-template-columns:1fr 1fr}.stats article{padding:13px;border-bottom:1px solid var(--line)}section{padding:16px 12px}small,p{font-size:12px}.bar{display:none}nav button{padding:7px 10px}#plot{height:270px}header{padding:14px 0}.hero{margin:16px 0}td,th{font-size:12px;padding:10px 6px}}
+</style>
+<main><header><div class="brand"><svg width="30" height="32" viewBox="0 0 30 32"><path fill="#59e7bc" d="M4 2h24l-3 7H6L1 14zM12 11h10L9 31l3-13H7z"/></svg>THOR <span class="badge">SN112</span></div><small id="asof" aria-live="polite">Loading Finney history…</small></header>
+<div class="row hero"><div><h1>Chain Buys</h1><p>Excess TAO used by the protocol to buy SN112 alpha since the coldkey swap.</p></div><button id="csv"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 1v10m-4-4 4 4 4-4M2 11v4h12v-4"/></svg>Export hourly CSV</button></div>
+<div class="stats" id="stats"></div>
+<section><div class="row"><div><h2 id="heading"></h2><p id="sub"></p></div><nav id="period"><button data-days="7">7D</button><button data-days="14">14D</button><button data-days="30">30D</button><button class="on" data-days="0">Since swap</button></nav></div>
+<div class="row" style="margin-top:16px"><small id="span"></small><select id="mode" aria-label="Chart metric"><option>Daily rate</option><option>TAO per block</option><option>Cumulative TAO</option></select></div>
+<div id="plot" tabindex="0" role="img" aria-label="Chain buys over time. Use arrow keys to inspect samples."><svg id="chart" width="100%" height="100%"></svg><div id="tip" hidden></div></div><p id="insight"></p></section>
+<section><div class="row"><h2>Daily breakdown</h2><small>UTC · Estimated from hourly samples</small></div><div class="table"><table><thead><tr><th>Date</th><th>Est. TAO spent</th><th class="bar"></th><th>Daily change</th><th>Avg TAO / block</th></tr></thead><tbody id="rows"></tbody></table></div><p style="margin-top:12px">Partial days are excluded from day-over-day comparisons.</p></section>
+<footer><details><summary>Data sources and calculation</summary>
+<p>SN112’s owner changed between blocks 9,457,060 and 9,457,061 on 7 Nov 2026 at 21:53:48 UTC. <a href="https://bittensor.ai/subnets/112/g/1/">Owner history</a> · <a href="https://github.com/opentensor/subtensor/blob/main/pallets/subtensor/src/lib.rs">Subtensor storage definitions</a></p>
+<p id="source"></p><p>The rate at the swap is the reading in the swap block. Daily rate projects a sample over 7,200 blocks at 12 seconds per block. Estimated spend uses the average of adjacent samples multiplied by their block distance, splitting intervals at midnight UTC in proportion to elapsed time. Short spikes between samples may be missed. The cumulative line always starts counting at the swap. Range buttons change the chart and its summary. The cards, table and CSV cover the full history.</p></details></footer></main>
+<script>
+let range=0,latest=0
+function dashboard(data){
+const $=id=>document.getElementById(id),day=86400000,fmt=(x,n=2)=>x.toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n}),date=t=>new Date(t).toLocaleDateString('en-GB',{timeZone:'UTC',month:'short',day:'numeric'}),stamp=t=>date(t)+ ' '+new Date(t).getUTCFullYear()+' · '+new Date(t).toISOString().slice(11,16)+' UTC',pct=(x,y)=>y?((x>=y?'+':'')+fmt(100*(x/y-1),1)+'%'):'—',change=(x,y)=>'<span class="'+(x>=y?'up':'down')+'">'+pct(x,y)+'</span>'
+const days={},first=data[0],last=data.at(-1)
+let total=0
+data.forEach((r,i)=>{
+ if(i){
+ let a=data[i-1],dt=r[1]-a[1],db=r[0]-a[0],amount=(r[2]+a[2])*db/2e9
+ total+=amount
+ for(let t=a[1];t<r[1];){
+ let k=Math.floor(t/day)*day,z=Math.min(k+day,r[1]),f=(z-t)/dt,d=days[k]??={t:k,v:0,b:0,ms:0}
+ d.v+=amount*f;d.b+=db*f;d.ms+=z-t;t=z
+ }}
+ r.push(total)
+})
+const daily=Object.values(days),full=daily.filter(d=>d.ms===day),peak=full.reduce((a,b)=>a.v>b.v?a:b),rate=r=>r[2]*.0000072
+$('asof').textContent='Hourly · '+stamp(last[1])
+$('stats').innerHTML=[['Latest rate',fmt(rate(last)),'TAO/day',change(last[2],first[2])+' since swap'],['Rate at swap',fmt(rate(first)),'TAO/day','7 Nov · 21:53 UTC'],['Est. total spend',fmt(total),'TAO',fmt((last[1]-first[1])/day,1)+' days since swap'],['Highest full day',fmt(peak.v),'TAO',date(peak.t)+' · estimated']].map(([l,x,u,s])=>'<article><p>'+l+'</p><b>'+x+' <em>'+u+'</em></b><small>'+s+'</small></article>').join('')
+$('source').textContent='GitHub Actions checks finalized Finney blocks hourly using OpenTensor and OnFinality. Open tabs check for updates every five minutes. '+fmt(data.length,0)+' readings of SubtensorModule.SubnetExcessTao(112) and Timestamp.Now through block '+fmt(last[0],0)+'. Each reading is in RAO, divided by 1 billion for TAO. Samples are at most 300 blocks apart. Shorter intervals capture the latest finalized block.'
+$('rows').innerHTML=daily.map((d,i)=>'<tr><td>'+date(d.t)+(d.ms<day?' <small>partial</small>':'')+'</td><td>'+fmt(d.v)+'</td><td class="bar"><i style="width:'+100*d.v/peak.v+'%"></i></td><td>'+(d.ms===day&&daily[i-1]?.ms===day?change(d.v,daily[i-1].v):'—')+'</td><td>'+fmt(d.v/d.b,7)+'</td></tr>').reverse().join('')
+
+function render(){
+const mode=$('mode').selectedIndex,v=r=>mode===0?rate(r):mode===1?r[2]/1e9:r[3],unit=['TAO/day','TAO/block','TAO'][mode],num=x=>fmt(x,mode===1?7:2)
+const series=data.filter(r=>!range||r[1]>=last[1]-range*day),a=series[0],high=series.reduce((p,q)=>p[2]>q[2]?p:q)
+$('heading').textContent=['Chain buy rate','Chain buys per block','Estimated cumulative spend'][mode]
+$('sub').textContent=['TAO per day at the sampled block rate','TAO spent on alpha at each sampled block','TAO spent since the coldkey swap'][mode]
+$('span').textContent=date(a[1])+' – '+date(last[1])+ ' '+new Date(last[1]).getUTCFullYear()+' · UTC'
+$('insight').innerHTML='Rate '+change(last[2],a[2])+' over this period, from '+fmt(rate(a))+' to '+fmt(rate(last))+' TAO/day. Highest sampled rate of '+fmt(rate(high))+' TAO/day on '+date(high[1])+'. '+(high[2]>last[2]?'The latest rate is '+fmt(100*(1-last[2]/high[2]),1)+'% below that peak.':'The latest reading is at the peak.')
+const box=$('plot'),w=box.clientWidth,h=box.clientHeight,L=mode===1?62:44,R=w-12,B=h-33,T=20,max=Math.max(...series.map(v)),step=Math.ceil(max*1.04/4*(mode===1?10000:1))/(mode===1?10000:1),X=t=>L+(t-a[1])/(last[1]-a[1])*(R-L),Y=n=>B-n/(step*4)*(B-T)
+let svg='<defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#43e6ba" stop-opacity=".28"/><stop offset="1" stop-color="#43e6ba" stop-opacity=".01"/></linearGradient></defs>'
+const label=(x,y,t,anchor='end')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="#9ba7bc" font-size="11">'+t+'</text>'
+for(let i=0;i<=4;i++){
+let y=Y(step*i)
+svg+='<path d="M'+L+' '+y+'H'+R+'" stroke="#2b3442"/>'+label(L-9,y+4,fmt(step*i,mode===1?4:0))
+}
+let n=Math.max(1,Math.min(8,Math.floor((R-L)/75)))
+for(let i=0;i<=n;i++)svg+=label(L+i/n*(R-L),h-8,date(a[1]+i/n*(last[1]-a[1])),i===0?'start':i===n?'end':'middle')
+let path='M'+series.map(r=>X(r[1]).toFixed(2)+','+Y(v(r)).toFixed(2)).join('L')
+$('chart').innerHTML=svg+'<path d="'+path+'V'+B+'H'+L+'Z" fill="url(#fill)"/><path d="'+path+'" stroke="#59e7bc" stroke-width="2.2" stroke-linejoin="round" fill="none"/><circle cx="'+R+'" cy="'+Y(v(last))+'" r="4" fill="#59e7bc"/><g id="focus" visibility="hidden"><path stroke="#9ba7bc" stroke-dasharray="4 4" d="M0 '+T+'V'+B+'"/><circle id="dot" r="5" stroke="#121721" stroke-width="2" fill="#59e7bc"/></g>'
+if(mode!==2){
+ let px=X(high[1]),py=Y(v(high)),anchor=px>R-80?'end':px<L+80?'start':'middle'
+ $('chart').insertAdjacentHTML('beforeend','<circle cx="'+px+'" cy="'+py+'" r="4" stroke="#111721" fill="#59e7bc"/>'+label(px,py-11,'Peak '+num(v(high)),anchor).replace('#9ba7bc','#59e7bc'))
+}
+let idx=series.length-1,tip=$('tip')
+function hide(){tip.hidden=true;$('focus').setAttribute('visibility','hidden')}
+function show(i){
+ idx=Math.min(series.length-1,Math.max(0,i))
+ let r=series[idx],x=X(r[1])
+ $('focus').setAttribute('transform','translate('+x+' 0)');$('focus').setAttribute('visibility','visible');$('dot').setAttribute('cy',Y(v(r)))
+ tip.innerHTML=stamp(r[1])+'<strong>'+num(v(r))+' '+unit+'</strong><small>Block '+fmt(r[0],0)+'</small>'
+ tip.hidden=false;tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,x>w/2?x-tip.offsetWidth-10:x+10))+'px';tip.style.top='10px'
+}
+hide()
+box.onpointermove=box.onpointerdown=e=>{
+ let x=e.clientX-box.getBoundingClientRect().left
+ let i=series.findIndex(r=>X(r[1])>=x)
+ if(i<0)i=series.length-1
+ else if(i>0 && x-X(series[i-1][1])<X(series[i][1])-x)i--
+ show(i)
+}
+box.onpointerleave=box.onblur=hide
+box.onkeydown=e=>{if(e.key==='Escape')hide();if(e.key.startsWith('Arrow')){e.preventDefault();show(idx+(e.key==='ArrowLeft'?-1:1))}}
+}
+$('period').onclick=e=>{if(e.target.tagName==='BUTTON'){range=+e.target.dataset.days;document.querySelector('nav .on').classList.remove('on');e.target.classList.add('on');render()}}
+$('mode').onchange=render;window.onresize=render;render()
+$('csv').onclick=()=>{
+let csv=['timestamp_utc,block,excess_rao,tao_per_block,tao_per_day_rate,estimated_cumulative_tao',...data.map(r=>[new Date(r[1]).toISOString(),r[0],r[2],(r[2]/1e9).toFixed(9),rate(r).toFixed(8),r[3].toFixed(9)].join(','))].join('\r\n')
+let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));link.download='SN112-chain-buys.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+}
+}
+let busy=false
+async function refresh(){
+ if(busy)return
+ busy=true
+ const status=document.getElementById('asof')
+ try{
+  const response=await fetch('./history.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'})
+  if(!response.ok)throw Error(response.status)
+  const rows=await response.json(),t=rows.at(-1)[1]
+  if(t>latest){dashboard(rows);latest=t}
+  const stale=Date.now()-latest>2*3600000
+  status.textContent=(stale?'Delayed':'Updates hourly')+' · '+new Date(latest).toISOString().slice(0,16).replace('T',' ')+' UTC'
+  status.style.color=stale?'#ffd18b':'#59e7bc'
+ }catch(error){
+  status.textContent=latest?'Offline · Last data '+new Date(latest).toUTCString():'Unable to load history · Retrying automatically'
+  status.style.color='#ffd18b'
+  console.error(error)
+ }finally{busy=false}
+}
+refresh()
+setInterval(refresh,300000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+</script></html>
